@@ -13,6 +13,41 @@ services:
     networks:
       - crm_network
 
+  redis:
+    image: redis:alpine
+    container_name: crm_redis
+    ports:
+      - "6380:6379"
+    networks:
+      - crm_network
+
+  web:
+    build: .
+    container_name: crm_web
+    command: gunicorn --bind 0.0.0.0:8000 config.wsgi:application
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/mediafiles
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - redis
+    networks:
+      - crm_network
+
+  nginx:
+    build: ./nginx_prod
+    container_name: crm_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/mediafiles
+    depends_on:
+      - web
+    networks:
+      - crm_network
 
 networks:
   crm_network:
@@ -20,3 +55,5 @@ networks:
 
 volumes:
   postgres_data:
+  static_volume:
+  media_volume:
