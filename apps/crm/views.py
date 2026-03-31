@@ -3,6 +3,10 @@ from rest_framework.filters import SearchFilter
 from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_headers
+
 from core.mixins import TenantScopedMixin, SoftDeleteMixin, ActivityLogMixin
 from core.permissions import IsAdminRole, IsManagerOrAdmin
 from core.responses import api_response
@@ -59,6 +63,7 @@ class CompanyViewSet(
         instance = serializer.instance
         self._log_activity(self.request, 'UPDATE', instance)
 
+    @method_decorator([cache_page(60 * 15), vary_on_headers('Authorization')])
     def list(self, request, *args, **kwargs):
         qs = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(qs)
@@ -68,6 +73,7 @@ class CompanyViewSet(
         serializer = self.get_serializer(qs, many=True)
         return api_response(data=serializer.data, message='Companies retrieved.')
 
+    @method_decorator([cache_page(60 * 15), vary_on_headers('Authorization')])
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
@@ -137,6 +143,7 @@ class ContactViewSet(
         instance = serializer.instance
         self._log_activity(self.request, 'UPDATE', instance)
 
+    @method_decorator([cache_page(60 * 15), vary_on_headers('Authorization')])
     def list(self, request, *args, **kwargs):
         qs = self.filter_queryset(self.get_queryset())
         page = self.paginate_queryset(qs)
@@ -146,6 +153,7 @@ class ContactViewSet(
         serializer = self.get_serializer(qs, many=True)
         return api_response(data=serializer.data, message='Contacts retrieved.')
 
+    @method_decorator([cache_page(60 * 15), vary_on_headers('Authorization')])
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance)
