@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:15
+    container_name: crm_db
+    environment:
+      - POSTGRES_DB=crm
+      - POSTGRES_USER=crm
+      - POSTGRES_PASSWORD=crm
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - crm_network
+
+
+networks:
+  crm_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
