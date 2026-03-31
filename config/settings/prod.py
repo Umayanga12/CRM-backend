@@ -10,8 +10,7 @@ DEBUG = False
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=[])
 
-# S3 is mandatory in production
-DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+# S3 is mandatory in production (handled by base.py when USE_S3 is True)
 
 # Security hardening
 SECURE_SSL_REDIRECT = True
